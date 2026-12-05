@@ -551,6 +551,11 @@ export function EditorWorkspace() {
   );
 
   const preset = getThemePreset(activeDoc.theme.preset);
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(
+    /\/+$/,
+    "",
+  );
+  const editorPreviewUrl = `${appUrl}/preview`;
   const { css: scopedCustomCss } = useMemo(
     () => sanitizeAndScopeCustomCss(activeDoc.theme.customCss, EDITOR_PAGE_ID),
     [activeDoc.theme.customCss],
@@ -834,12 +839,14 @@ export function EditorWorkspace() {
                     <CanvasSurface
                       widgets={activeDoc.widgets}
                       canvasConfig={activeDoc.canvasConfig}
+                      pageUrl={editorPreviewUrl}
                       forceMobile={viewportMode === "mobile"}
                     />
                   ) : (
                     <EditorCanvasSurface
                       widgets={activeDoc.widgets}
                       canvasConfig={activeDoc.canvasConfig}
+                      pageUrl={editorPreviewUrl}
                       selectedWidgetId={selectedWidgetId}
                       onSelectWidget={handleSelectWidget}
                       onLiveGeometryChange={handleLiveGeometryChange}
@@ -854,12 +861,14 @@ export function EditorWorkspace() {
                     handle="draft"
                     profile={activeDoc.profile}
                     widgets={activeDoc.widgets}
+                    pageUrl={editorPreviewUrl}
                     forceMobile={viewportMode === "mobile"}
                   />
                 ) : (
                   <EditorBentoSurface
                     profile={activeDoc.profile}
                     widgets={activeDoc.widgets}
+                    pageUrl={editorPreviewUrl}
                     selectedWidgetId={selectedWidgetId}
                     onSelectWidget={handleSelectWidget}
                     onReorderWidgets={handleReorderBento}

@@ -4,9 +4,16 @@ import type { LayoutMode } from "@/widgets/schema";
 interface WidgetFrameProps {
   widget: WidgetInstance;
   mode: LayoutMode;
+  pageUrl?: string;
+  isPreview?: boolean;
 }
 
-export function WidgetFrame({ widget, mode }: WidgetFrameProps) {
+export function WidgetFrame({
+  widget,
+  mode,
+  pageUrl,
+  isPreview,
+}: WidgetFrameProps) {
   const definition = getAnyWidgetDefinition(widget.type);
   const Renderer = definition.Renderer;
 
@@ -16,6 +23,8 @@ export function WidgetFrame({ widget, mode }: WidgetFrameProps) {
       props={widget.props}
       style={widget.style}
       mode={mode}
+      pageUrl={pageUrl}
+      isPreview={isPreview}
     />
   );
 }

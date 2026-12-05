@@ -27,6 +27,27 @@ import {
 } from "./text-sticker/schema";
 import { TextStickerInspector } from "./text-sticker/TextStickerInspector";
 import { TextStickerRenderer } from "./text-sticker/TextStickerRenderer";
+import {
+  DEFAULT_SPOTIFY_EMBED_PROPS,
+  SpotifyEmbedEnvelopeSchema,
+  SpotifyEmbedPropsSchema,
+} from "./spotify-embed/schema";
+import { SpotifyEmbedInspector } from "./spotify-embed/SpotifyEmbedInspector";
+import { SpotifyEmbedRenderer } from "./spotify-embed/SpotifyEmbedRenderer";
+import {
+  CultureShelfEnvelopeSchema,
+  CultureShelfPropsSchema,
+  DEFAULT_CULTURE_SHELF_PROPS,
+} from "./culture-shelf/schema";
+import { CultureShelfInspector } from "./culture-shelf/CultureShelfInspector";
+import { CultureShelfRenderer } from "./culture-shelf/CultureShelfRenderer";
+import {
+  DEFAULT_FLIP_CARD_PROPS,
+  FlipCardEnvelopeSchema,
+  FlipCardPropsSchema,
+} from "./flip-card/schema";
+import { FlipVisitingCardInspector } from "./flip-card/FlipVisitingCardInspector";
+import { FlipVisitingCardRenderer } from "./flip-card/FlipVisitingCardRenderer";
 
 export const WIDGET_REGISTRY = {
   "text-sticker": {
@@ -93,6 +114,102 @@ export const WIDGET_REGISTRY = {
     Renderer: SocialHubRenderer,
     Inspector: SocialHubInspector,
   } satisfies WidgetRegistryEntry<"social-hub", typeof SocialHubPropsSchema>,
+  "spotify-embed": {
+    type: "spotify-embed",
+    label: "Spotify Embed",
+    description: "Embed any Spotify track, album, or playlist with cached metadata.",
+    category: "media",
+    icon: "Music2",
+    propsSchema: SpotifyEmbedPropsSchema,
+    envelopeSchema: SpotifyEmbedEnvelopeSchema,
+    defaultCanvas: {
+      x: 48,
+      y: 48,
+      width: 360,
+      height: 245,
+      zIndex: 1,
+      rotation: 0,
+    },
+    defaultBento: {
+      colSpan: 2,
+      rowSpan: 2,
+      order: 2,
+      hidden: false,
+    },
+    defaultStyle: {
+      borderStyle: "solid",
+      borderRadius: 18,
+      shadow: "soft",
+      opacity: 1,
+    },
+    defaultProps: DEFAULT_SPOTIFY_EMBED_PROPS,
+    Renderer: SpotifyEmbedRenderer,
+    Inspector: SpotifyEmbedInspector,
+  } satisfies WidgetRegistryEntry<"spotify-embed", typeof SpotifyEmbedPropsSchema>,
+  "culture-shelf": {
+    type: "culture-shelf",
+    label: "Culture Shelf",
+    description: "Movies, TV shows, and anime shelf with status badges.",
+    category: "media",
+    icon: "Clapperboard",
+    propsSchema: CultureShelfPropsSchema,
+    envelopeSchema: CultureShelfEnvelopeSchema,
+    defaultCanvas: {
+      x: 48,
+      y: 48,
+      width: 460,
+      height: 360,
+      zIndex: 1,
+      rotation: 0,
+    },
+    defaultBento: {
+      colSpan: 2,
+      rowSpan: 2,
+      order: 3,
+      hidden: false,
+    },
+    defaultStyle: {
+      borderStyle: "solid",
+      borderRadius: 18,
+      shadow: "soft",
+      opacity: 1,
+    },
+    defaultProps: DEFAULT_CULTURE_SHELF_PROPS,
+    Renderer: CultureShelfRenderer,
+    Inspector: CultureShelfInspector,
+  } satisfies WidgetRegistryEntry<"culture-shelf", typeof CultureShelfPropsSchema>,
+  "flip-card": {
+    type: "flip-card",
+    label: "3D Visiting Card",
+    description: "Interactive flip card with bio, page QR code, and .vcf download.",
+    category: "interactive",
+    icon: "CreditCard",
+    propsSchema: FlipCardPropsSchema,
+    envelopeSchema: FlipCardEnvelopeSchema,
+    defaultCanvas: {
+      x: 48,
+      y: 48,
+      width: 350,
+      height: 225,
+      zIndex: 1,
+      rotation: 0,
+    },
+    defaultBento: {
+      colSpan: 2,
+      rowSpan: 2,
+      order: 4,
+      hidden: false,
+    },
+    defaultStyle: {
+      borderStyle: "solid",
+      borderRadius: 18,
+      shadow: "soft",
+      opacity: 1,
+    },
+    defaultProps: DEFAULT_FLIP_CARD_PROPS,
+    Renderer: FlipVisitingCardRenderer,
+    Inspector: FlipVisitingCardInspector,
+  } satisfies WidgetRegistryEntry<"flip-card", typeof FlipCardPropsSchema>,
 } as const;
 
 export type WidgetType = keyof typeof WIDGET_REGISTRY;
@@ -100,6 +217,9 @@ export type WidgetType = keyof typeof WIDGET_REGISTRY;
 export const WidgetSchema = z.discriminatedUnion("type", [
   WIDGET_REGISTRY["text-sticker"].envelopeSchema,
   WIDGET_REGISTRY["social-hub"].envelopeSchema,
+  WIDGET_REGISTRY["spotify-embed"].envelopeSchema,
+  WIDGET_REGISTRY["culture-shelf"].envelopeSchema,
+  WIDGET_REGISTRY["flip-card"].envelopeSchema,
 ]);
 
 export type WidgetInstance = z.infer<typeof WidgetSchema>;

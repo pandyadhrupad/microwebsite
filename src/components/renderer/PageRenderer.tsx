@@ -26,6 +26,14 @@ export function PageRenderer({
   modeBasePath,
 }: PageRendererProps) {
   const resolvedModeBasePath = modeBasePath ?? `/${handle}`;
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(
+    /\/+$/,
+    "",
+  );
+  const resolvedPageUrl =
+    resolvedModeBasePath === "/preview"
+      ? `${appUrl}/preview`
+      : `${appUrl}/${handle}`;
   const mode = activeMode ?? document.mode;
   const preset = getThemePreset(document.theme.preset);
   const { css: scopedCustomCss } = sanitizeAndScopeCustomCss(
@@ -155,12 +163,14 @@ export function PageRenderer({
             <CanvasSurface
               widgets={document.widgets}
               canvasConfig={document.canvasConfig}
+              pageUrl={resolvedPageUrl}
             />
           ) : (
             <BentoGrid
               handle={handle}
               profile={document.profile}
               widgets={document.widgets}
+              pageUrl={resolvedPageUrl}
             />
           )}
         </main>

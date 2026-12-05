@@ -27,6 +27,7 @@ import type { CanvasConfig, CanvasGeometry } from "@/widgets/schema";
 interface EditorCanvasSurfaceProps {
   widgets: WidgetInstance[];
   canvasConfig: CanvasConfig;
+  pageUrl?: string;
   selectedWidgetId: string | null;
   onSelectWidget: (widgetId: string | null) => void;
   onLiveGeometryChange: (widgetId: string, canvas: CanvasGeometry) => void;
@@ -84,6 +85,7 @@ const RESIZE_HANDLES: Array<{
 export function EditorCanvasSurface({
   widgets,
   canvasConfig,
+  pageUrl,
   selectedWidgetId,
   onSelectWidget,
   onLiveGeometryChange,
@@ -310,7 +312,7 @@ export function EditorCanvasSurface({
             >
               {/* Prevent accidental link navigation while manipulating widgets in edit mode */}
               <div className="pointer-events-none h-full w-full">
-                <WidgetFrame widget={widget} mode="canvas" />
+                <WidgetFrame widget={widget} mode="canvas" pageUrl={pageUrl} />
               </div>
 
               {isSelected ? (

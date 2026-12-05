@@ -18,6 +18,7 @@ import type { BentoGeometry, PublicProfile } from "@/widgets/schema";
 interface EditorBentoSurfaceProps {
   profile: PublicProfile;
   widgets: WidgetInstance[];
+  pageUrl?: string;
   selectedWidgetId: string | null;
   onSelectWidget: (widgetId: string | null) => void;
   onReorderWidgets: (draggedId: string, targetId: string) => void;
@@ -44,6 +45,7 @@ const ROW_SPAN_CLASSES: Record<number, string> = {
 export function EditorBentoSurface({
   profile,
   widgets,
+  pageUrl,
   selectedWidgetId,
   onSelectWidget,
   onReorderWidgets,
@@ -201,7 +203,7 @@ export function EditorBentoSurface({
               }`}
             >
               <div className="pointer-events-none h-full w-full">
-                <WidgetFrame widget={widget} mode="bento" />
+                <WidgetFrame widget={widget} mode="bento" pageUrl={pageUrl} />
               </div>
 
               {/* Bento card inline controls */}

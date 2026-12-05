@@ -8,12 +8,14 @@ import { WidgetFrame } from "./WidgetFrame";
 interface CanvasSurfaceProps {
   widgets: WidgetInstance[];
   canvasConfig: CanvasConfig;
+  pageUrl?: string;
   forceMobile?: boolean;
 }
 
 export function CanvasSurface({
   widgets,
   canvasConfig,
+  pageUrl,
   forceMobile = false,
 }: CanvasSurfaceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export function CanvasSurface({
                   transform: `rotate(${widget.canvas.rotation}deg)`,
                 }}
               >
-                <WidgetFrame widget={widget} mode="canvas" />
+                <WidgetFrame widget={widget} mode="canvas" pageUrl={pageUrl} />
               </div>
             ))}
           </div>
@@ -105,7 +107,7 @@ export function CanvasSurface({
                 transform: `rotate(${gentleTilt}deg)`,
               }}
             >
-              <WidgetFrame widget={widget} mode="canvas" />
+              <WidgetFrame widget={widget} mode="canvas" pageUrl={pageUrl} />
             </div>
           );
         })}

@@ -107,6 +107,7 @@ export interface WidgetRendererProps<TProps> {
   props: TProps;
   style: WidgetStyle;
   mode: LayoutMode;
+  pageUrl?: string;
   isPreview?: boolean;
 }
 
@@ -136,25 +137,38 @@ export interface WidgetRegistryEntry<
 }
 
 export function buildWidgetInlineStyle(style: WidgetStyle): CSSProperties {
-  const borderWidth = style.borderStyle && style.borderStyle !== "none" ? "2px" : "0px";
-  let boxShadow: string | undefined;
+  const result: CSSProperties = {
+    borderStyle: style.borderStyle ?? "solid",
+  };
+
+  if (style.backgroundColor) {
+    result.backgroundColor = style.backgroundColor;
+  }
+  if (style.textColor) {
+    result.color = style.textColor;
+  }
+  if (style.borderColor) {
+    result.borderColor = style.borderColor;
+  }
+  if (style.borderStyle) {
+    result.borderWidth = style.borderStyle !== "none" ? "2px" : "0px";
+  }
+  if (style.borderRadius !== undefined) {
+    result.borderRadius = `${style.borderRadius}px`;
+  }
   if (style.shadow === "soft") {
-    boxShadow = "0 10px 25px -8px rgba(15, 23, 42, 0.16)";
+    result.boxShadow = "0 10px 25px -8px rgba(15, 23, 42, 0.16)";
   } else if (style.shadow === "hard") {
-    boxShadow = "4px 4px 0px 0px rgba(17, 24, 39, 0.9)";
+    result.boxShadow = "4px 4px 0px 0px rgba(17, 24, 39, 0.9)";
   } else if (style.shadow === "none") {
-    boxShadow = "none";
+    result.boxShadow = "none";
+  }
+  if (style.fontFamily) {
+    result.fontFamily = style.fontFamily;
+  }
+  if (style.opacity !== undefined) {
+    result.opacity = style.opacity;
   }
 
-  return {
-    backgroundColor: style.backgroundColor,
-    color: style.textColor,
-    borderColor: style.borderColor,
-    borderStyle: style.borderStyle ?? "solid",
-    borderWidth: style.borderStyle ? borderWidth : undefined,
-    borderRadius: style.borderRadius !== undefined ? `${style.borderRadius}px` : undefined,
-    boxShadow,
-    fontFamily: style.fontFamily,
-    opacity: style.opacity,
-  };
+  return result;
 }

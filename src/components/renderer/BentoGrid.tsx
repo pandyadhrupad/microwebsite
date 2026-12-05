@@ -7,6 +7,7 @@ interface BentoGridProps {
   handle: string;
   profile: PublicProfile;
   widgets: WidgetInstance[];
+  pageUrl?: string;
   forceMobile?: boolean;
 }
 
@@ -28,6 +29,7 @@ export function BentoGrid({
   handle,
   profile,
   widgets,
+  pageUrl,
   forceMobile = false,
 }: BentoGridProps) {
   const visibleWidgets = widgets
@@ -128,7 +130,7 @@ export function BentoGrid({
               data-widget-type={widget.type}
               className={`min-h-[150px] ${colClass} ${rowClass}`}
             >
-              <WidgetFrame widget={widget} mode="bento" />
+              <WidgetFrame widget={widget} mode="bento" pageUrl={pageUrl} />
             </div>
           );
         })}
