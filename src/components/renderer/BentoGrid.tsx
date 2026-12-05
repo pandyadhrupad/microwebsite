@@ -4,11 +4,13 @@ import type { PublicProfile } from "@/widgets/schema";
 import { WidgetFrame } from "./WidgetFrame";
 
 interface BentoGridProps {
+  pageId?: string;
   handle: string;
   profile: PublicProfile;
   widgets: WidgetInstance[];
   pageUrl?: string;
   forceMobile?: boolean;
+  isPreview?: boolean;
 }
 
 const COL_SPAN_CLASSES: Record<number, string> = {
@@ -26,11 +28,13 @@ const ROW_SPAN_CLASSES: Record<number, string> = {
 };
 
 export function BentoGrid({
+  pageId,
   handle,
   profile,
   widgets,
   pageUrl,
   forceMobile = false,
+  isPreview = false,
 }: BentoGridProps) {
   const visibleWidgets = widgets
     .filter((widget) => !widget.bento.hidden)
@@ -130,7 +134,14 @@ export function BentoGrid({
               data-widget-type={widget.type}
               className={`min-h-[150px] ${colClass} ${rowClass}`}
             >
-              <WidgetFrame widget={widget} mode="bento" pageUrl={pageUrl} />
+              <WidgetFrame
+                widget={widget}
+                mode="bento"
+                pageId={pageId}
+                handle={handle}
+                pageUrl={pageUrl}
+                isPreview={isPreview}
+              />
             </div>
           );
         })}

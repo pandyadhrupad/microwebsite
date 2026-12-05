@@ -312,7 +312,12 @@ export function EditorCanvasSurface({
             >
               {/* Prevent accidental link navigation while manipulating widgets in edit mode */}
               <div className="pointer-events-none h-full w-full">
-                <WidgetFrame widget={widget} mode="canvas" pageUrl={pageUrl} />
+                <WidgetFrame
+                  widget={widget}
+                  mode="canvas"
+                  pageUrl={pageUrl}
+                  isPreview
+                />
               </div>
 
               {isSelected ? (

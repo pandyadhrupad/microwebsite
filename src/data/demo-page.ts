@@ -19,7 +19,7 @@ const rawDemoPageDocument: PageDocument = {
   },
   canvasConfig: {
     width: 960,
-    minHeight: 1540,
+    minHeight: 1960,
   },
   widgets: [
     {
@@ -400,6 +400,72 @@ const rawDemoPageDocument: PageDocument = {
             rating: 8.5,
           },
         ],
+      },
+    },
+    {
+      id: "demo-direct-email",
+      type: "direct-email",
+      canvas: {
+        x: 40,
+        y: 1528,
+        width: 340,
+        height: 190,
+        zIndex: 10,
+        rotation: -1,
+      },
+      bento: {
+        colSpan: 2,
+        rowSpan: 1,
+        order: 9,
+        hidden: false,
+      },
+      style: {
+        borderStyle: "solid",
+        borderRadius: 20,
+        shadow: "soft",
+        opacity: 1,
+      },
+      props: {
+        preset: "send-note",
+        buttonLabel: "Send me a note",
+        modalTitle: "Send me a note",
+        description:
+          "Drop a quick hello, link, or collab idea. Relayed privately without exposing my email.",
+        placeholder: "Hey Mina! Wanted to share...",
+        submitLabel: "Send note",
+        allowReplyTo: true,
+        requireName: false,
+      },
+    },
+    {
+      id: "demo-guestbook",
+      type: "guestbook",
+      canvas: {
+        x: 412,
+        y: 1528,
+        width: 508,
+        height: 390,
+        zIndex: 11,
+        rotation: 0.5,
+      },
+      bento: {
+        colSpan: 2,
+        rowSpan: 2,
+        order: 10,
+        hidden: false,
+      },
+      style: {
+        borderStyle: "solid",
+        borderRadius: 20,
+        shadow: "soft",
+        opacity: 1,
+      },
+      props: {
+        title: "Guestbook & Doodle Box",
+        subtitle: "Sign with a note, stamp, tiny doodle, or song/anime pick.",
+        allowDoodles: true,
+        allowMediaRec: true,
+        maxVisibleEntries: 6,
       },
     },
   ],

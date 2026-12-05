@@ -203,7 +203,12 @@ export function EditorBentoSurface({
               }`}
             >
               <div className="pointer-events-none h-full w-full">
-                <WidgetFrame widget={widget} mode="bento" pageUrl={pageUrl} />
+                <WidgetFrame
+                  widget={widget}
+                  mode="bento"
+                  pageUrl={pageUrl}
+                  isPreview
+                />
               </div>
 
               {/* Bento card inline controls */}

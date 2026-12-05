@@ -1,4 +1,4 @@
-import { PrismaClient, GuestbookStatus } from "@prisma/client";
+import { PrismaClient, GuestbookStatus, SubmissionKind } from "@prisma/client";
 import {
   DEMO_PAGE_DOCUMENT,
   DEMO_PAGE_HANDLE,
@@ -39,27 +39,31 @@ async function main() {
     },
   });
 
-  const existingEntries = await prisma.guestbookEntry.count({
+  const existingSubmissions = await prisma.visitorSubmission.count({
     where: { pageId: page.id },
   });
 
-  if (existingEntries === 0) {
-    await prisma.guestbookEntry.createMany({
+  if (existingSubmissions === 0) {
+    await prisma.visitorSubmission.createMany({
       data: [
         {
           pageId: page.id,
-          authorName: "Kai",
+          kind: SubmissionKind.GUESTBOOK,
+          senderName: "Kai",
           message: "Love the tactile paper texture and sticker layout!",
-          stamp: "sparkle",
+          stamp: "✨",
+          pinned: true,
           status: GuestbookStatus.APPROVED,
           ipHash: "seeded-entry-approved",
           moderatedAt: new Date(),
         },
         {
           pageId: page.id,
-          authorName: "Sora",
+          kind: SubmissionKind.GUESTBOOK,
+          senderName: "Sora",
           message: "Pending moderation entry — should stay hidden publicly.",
-          stamp: "coffee",
+          stamp: "☕",
+          status: GuestbookStatus.PENDING,
           ipHash: "seeded-entry-pending",
         },
       ],

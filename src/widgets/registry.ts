@@ -48,6 +48,20 @@ import {
 } from "./flip-card/schema";
 import { FlipVisitingCardInspector } from "./flip-card/FlipVisitingCardInspector";
 import { FlipVisitingCardRenderer } from "./flip-card/FlipVisitingCardRenderer";
+import {
+  DEFAULT_DIRECT_EMAIL_PROPS,
+  DirectEmailEnvelopeSchema,
+  DirectEmailPropsSchema,
+} from "./direct-email/schema";
+import { DirectEmailInspector } from "./direct-email/DirectEmailInspector";
+import { DirectEmailRenderer } from "./direct-email/DirectEmailRenderer";
+import {
+  DEFAULT_GUESTBOOK_PROPS,
+  GuestbookEnvelopeSchema,
+  GuestbookPropsSchema,
+} from "./guestbook/schema";
+import { GuestbookInspector } from "./guestbook/GuestbookInspector";
+import { GuestbookRenderer } from "./guestbook/GuestbookRenderer";
 
 export const WIDGET_REGISTRY = {
   "text-sticker": {
@@ -210,6 +224,70 @@ export const WIDGET_REGISTRY = {
     Renderer: FlipVisitingCardRenderer,
     Inspector: FlipVisitingCardInspector,
   } satisfies WidgetRegistryEntry<"flip-card", typeof FlipCardPropsSchema>,
+  "direct-email": {
+    type: "direct-email",
+    label: "Direct-to-Email",
+    description: "Customizable contact button and modal relayed privately to your inbox.",
+    category: "interactive",
+    icon: "Mail",
+    propsSchema: DirectEmailPropsSchema,
+    envelopeSchema: DirectEmailEnvelopeSchema,
+    defaultCanvas: {
+      x: 48,
+      y: 48,
+      width: 310,
+      height: 175,
+      zIndex: 1,
+      rotation: 0,
+    },
+    defaultBento: {
+      colSpan: 2,
+      rowSpan: 1,
+      order: 5,
+      hidden: false,
+    },
+    defaultStyle: {
+      borderStyle: "solid",
+      borderRadius: 18,
+      shadow: "soft",
+      opacity: 1,
+    },
+    defaultProps: DEFAULT_DIRECT_EMAIL_PROPS,
+    Renderer: DirectEmailRenderer,
+    Inspector: DirectEmailInspector,
+  } satisfies WidgetRegistryEntry<"direct-email", typeof DirectEmailPropsSchema>,
+  "guestbook": {
+    type: "guestbook",
+    label: "Guestbook & Doodles",
+    description: "Moderated visitor notes, stamps, freehand doodles, and media picks.",
+    category: "interactive",
+    icon: "BookHeart",
+    propsSchema: GuestbookPropsSchema,
+    envelopeSchema: GuestbookEnvelopeSchema,
+    defaultCanvas: {
+      x: 48,
+      y: 48,
+      width: 420,
+      height: 340,
+      zIndex: 1,
+      rotation: 0,
+    },
+    defaultBento: {
+      colSpan: 2,
+      rowSpan: 2,
+      order: 6,
+      hidden: false,
+    },
+    defaultStyle: {
+      borderStyle: "solid",
+      borderRadius: 18,
+      shadow: "soft",
+      opacity: 1,
+    },
+    defaultProps: DEFAULT_GUESTBOOK_PROPS,
+    Renderer: GuestbookRenderer,
+    Inspector: GuestbookInspector,
+  } satisfies WidgetRegistryEntry<"guestbook", typeof GuestbookPropsSchema>,
 } as const;
 
 export type WidgetType = keyof typeof WIDGET_REGISTRY;
@@ -220,6 +298,8 @@ export const WidgetSchema = z.discriminatedUnion("type", [
   WIDGET_REGISTRY["spotify-embed"].envelopeSchema,
   WIDGET_REGISTRY["culture-shelf"].envelopeSchema,
   WIDGET_REGISTRY["flip-card"].envelopeSchema,
+  WIDGET_REGISTRY["direct-email"].envelopeSchema,
+  WIDGET_REGISTRY["guestbook"].envelopeSchema,
 ]);
 
 export type WidgetInstance = z.infer<typeof WidgetSchema>;

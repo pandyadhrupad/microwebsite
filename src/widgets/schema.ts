@@ -107,6 +107,8 @@ export interface WidgetRendererProps<TProps> {
   props: TProps;
   style: WidgetStyle;
   mode: LayoutMode;
+  pageId?: string;
+  handle?: string;
   pageUrl?: string;
   isPreview?: boolean;
 }

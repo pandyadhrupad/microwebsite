@@ -3,12 +3,14 @@
 import {
   Check,
   Eye,
+  Inbox,
   LayoutGrid,
   Monitor,
   Palette,
   Pencil,
   Plus,
   Redo2,
+  Rocket,
   RotateCcw,
   SlidersHorizontal,
   Smartphone,
@@ -70,8 +72,11 @@ import type {
   ThemeSettings,
   WidgetStyle,
 } from "@/widgets/schema";
+import type { AuthUserSummary } from "@/components/auth/AuthSignInCard";
+import type { OwnedPageSummary } from "@/lib/pages";
 import { EditorBentoSurface } from "./EditorBentoSurface";
 import { EditorCanvasSurface } from "./EditorCanvasSurface";
+import { PublishModal } from "./PublishModal";
 import { TemplatesModal } from "./TemplatesModal";
 import { ThemePanel } from "./ThemePanel";
 import { WidgetInspectorPanel } from "./WidgetInspectorPanel";
@@ -111,6 +116,11 @@ export function EditorWorkspace() {
   const [viewportMode, setViewportMode] = useState<ViewportMode>("desktop");
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+
+  const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
+  const [ownedPages, setOwnedPages] = useState<OwnedPageSummary[]>([]);
+  const [devAuthAvailable, setDevAuthAvailable] = useState(true);
 
   const widgetDefinitions = useMemo(() => listWidgetDefinitions(), []);
 
@@ -125,6 +135,37 @@ export function EditorWorkspace() {
       );
     }
     setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            authenticated?: boolean;
+            user?: AuthUserSummary | null;
+            pages?: OwnedPageSummary[];
+            devAuthAvailable?: boolean;
+          } | null,
+        ) => {
+          if (!active || !data) {
+            return;
+          }
+          setAuthUser(data.authenticated ? (data.user ?? null) : null);
+          setOwnedPages(Array.isArray(data.pages) ? data.pages : []);
+          if (typeof data.devAuthAvailable === "boolean") {
+            setDevAuthAvailable(data.devAuthAvailable);
+          }
+        },
+      )
+      .catch(() => {
+        // Ignore offline/network errors during initial session probe.
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -737,10 +778,29 @@ export function EditorWorkspace() {
 
           <Link
             href={`/preview?mode=${activeDoc.mode}`}
-            className="inline-flex rounded-full border border-stone-900 bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white no-underline hover:bg-stone-800"
+            className="inline-flex rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 no-underline hover:bg-stone-50"
           >
             Full Preview
           </Link>
+
+          {authUser ? (
+            <Link
+              href="/dashboard/inbox"
+              className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 no-underline hover:bg-stone-50"
+            >
+              <Inbox className="h-3.5 w-3.5 text-amber-700" />
+              <span>Inbox</span>
+            </Link>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => setPublishOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-stone-900 bg-stone-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
+          >
+            <Rocket className="h-3.5 w-3.5" />
+            <span>Publish</span>
+          </button>
         </div>
       </header>
 
@@ -839,8 +899,11 @@ export function EditorWorkspace() {
                     <CanvasSurface
                       widgets={activeDoc.widgets}
                       canvasConfig={activeDoc.canvasConfig}
+                      pageId={EDITOR_PAGE_ID}
+                      handle="draft"
                       pageUrl={editorPreviewUrl}
                       forceMobile={viewportMode === "mobile"}
+                      isPreview
                     />
                   ) : (
                     <EditorCanvasSurface
@@ -858,11 +921,13 @@ export function EditorWorkspace() {
                   )
                 ) : isPreviewMode || viewportMode === "mobile" ? (
                   <BentoGrid
+                    pageId={EDITOR_PAGE_ID}
                     handle="draft"
                     profile={activeDoc.profile}
                     widgets={activeDoc.widgets}
                     pageUrl={editorPreviewUrl}
                     forceMobile={viewportMode === "mobile"}
+                    isPreview
                   />
                 ) : (
                   <EditorBentoSurface
@@ -944,6 +1009,25 @@ export function EditorWorkspace() {
         activeTemplateId={activeTemplateId}
         onSelectTemplate={handleApplyTemplate}
         onClose={() => setTemplatesOpen(false)}
+      />
+
+      <PublishModal
+        open={publishOpen}
+        document={activeDoc}
+        user={authUser}
+        ownedPages={ownedPages}
+        devAuthAvailable={devAuthAvailable}
+        onAuthenticated={({ user, pages }) => {
+          setAuthUser(user);
+          setOwnedPages(pages);
+        }}
+        onPublished={(page) => {
+          setOwnedPages((prev) => {
+            const others = prev.filter((p) => p.id !== page.id);
+            return [page, ...others];
+          });
+        }}
+        onClose={() => setPublishOpen(false)}
       />
     </div>
   );

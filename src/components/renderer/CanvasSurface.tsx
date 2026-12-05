@@ -8,15 +8,21 @@ import { WidgetFrame } from "./WidgetFrame";
 interface CanvasSurfaceProps {
   widgets: WidgetInstance[];
   canvasConfig: CanvasConfig;
+  pageId?: string;
+  handle?: string;
   pageUrl?: string;
   forceMobile?: boolean;
+  isPreview?: boolean;
 }
 
 export function CanvasSurface({
   widgets,
   canvasConfig,
+  pageId,
+  handle,
   pageUrl,
   forceMobile = false,
+  isPreview = false,
 }: CanvasSurfaceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -85,7 +91,14 @@ export function CanvasSurface({
                   transform: `rotate(${widget.canvas.rotation}deg)`,
                 }}
               >
-                <WidgetFrame widget={widget} mode="canvas" pageUrl={pageUrl} />
+                <WidgetFrame
+                  widget={widget}
+                  mode="canvas"
+                  pageId={pageId}
+                  handle={handle}
+                  pageUrl={pageUrl}
+                  isPreview={isPreview}
+                />
               </div>
             ))}
           </div>
@@ -107,7 +120,14 @@ export function CanvasSurface({
                 transform: `rotate(${gentleTilt}deg)`,
               }}
             >
-              <WidgetFrame widget={widget} mode="canvas" pageUrl={pageUrl} />
+              <WidgetFrame
+                widget={widget}
+                mode="canvas"
+                pageId={pageId}
+                handle={handle}
+                pageUrl={pageUrl}
+                isPreview={isPreview}
+              />
             </div>
           );
         })}

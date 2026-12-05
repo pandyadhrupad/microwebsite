@@ -163,14 +163,19 @@ export function PageRenderer({
             <CanvasSurface
               widgets={document.widgets}
               canvasConfig={document.canvasConfig}
+              pageId={pageId}
+              handle={handle}
               pageUrl={resolvedPageUrl}
+              isPreview={pageId === "editor-draft"}
             />
           ) : (
             <BentoGrid
+              pageId={pageId}
               handle={handle}
               profile={document.profile}
               widgets={document.widgets}
               pageUrl={resolvedPageUrl}
+              isPreview={pageId === "editor-draft"}
             />
           )}
         </main>

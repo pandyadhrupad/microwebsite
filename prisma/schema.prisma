@@ -26,6 +26,11 @@ enum EmailRelayStatus {
   FAILED
 }
 
+enum SubmissionKind {
+  DIRECT_EMAIL
+  GUESTBOOK
+}
+
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -47,8 +52,10 @@ model Page {
   publishedAt      DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
-  guestbookEntries GuestbookEntry[]
-  emailRelayLogs   EmailRelayLog[]
+  guestbookEntries   GuestbookEntry[]
+  emailRelayLogs     EmailRelayLog[]
+  visitorSubmissions VisitorSubmission[]
+  blockedIpHashes    BlockedIpHash[]
 
   @@index([userId])
 }
@@ -101,4 +108,40 @@ model EmailRelayLog {
 
   @@index([pageId, createdAt])
   @@index([ipHash, createdAt])
+}
+
+model VisitorSubmission {
+  id            String          @id @default(cuid())
+  pageId        String
+  page          Page            @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  kind          SubmissionKind
+  status        GuestbookStatus @default(PENDING)
+  pinned        Boolean         @default(false)
+  senderName    String?
+  replyToEmail  String?
+  subject       String?
+  message       String
+  stamp         String?
+  doodleStrokes Json?
+  mediaRec      Json?
+  ipHash        String
+  createdAt     DateTime        @default(now())
+  moderatedAt   DateTime?
+
+  @@index([pageId, kind, status, pinned, createdAt])
+  @@index([pageId, ipHash])
+  @@map("visitor_submissions")
+}
+
+model BlockedIpHash {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  ipHash    String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([pageId, ipHash])
+  @@index([ipHash])
+  @@map("blocked_ip_hashes")
 }
