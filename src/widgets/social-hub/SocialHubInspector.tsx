@@ -36,14 +36,18 @@ export function SocialHubInspector({
 }: WidgetInspectorProps<SocialHubProps>) {
   const [urlDrafts, setUrlDrafts] = useState<Record<string, string>>({});
   const [urlErrors, setUrlErrors] = useState<Record<string, string>>({});
+  const [labelDrafts, setLabelDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    const initial: Record<string, string> = {};
+    const initialUrls: Record<string, string> = {};
+    const initialLabels: Record<string, string> = {};
     for (const item of props.links) {
-      initial[item.id] = item.url;
+      initialUrls[item.id] = item.url;
+      initialLabels[item.id] = item.label;
     }
-    setUrlDrafts(initial);
+    setUrlDrafts(initialUrls);
     setUrlErrors({});
+    setLabelDrafts(initialLabels);
   }, [id, props.links]);
 
   const commitProps = (next: SocialHubProps) => {
@@ -134,6 +138,13 @@ export function SocialHubInspector({
               title: event.target.value ? event.target.value : undefined,
             })
           }
+          onBlur={() => {
+            const trimmed = (props.title ?? "").trim();
+            const next = trimmed || undefined;
+            if (next !== props.title) {
+              commitProps({ ...props, title: next });
+            }
+          }}
           placeholder="Elsewhere"
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
@@ -196,6 +207,7 @@ export function SocialHubInspector({
           {props.links.map((item, index) => {
             const urlValue = urlDrafts[item.id] ?? item.url;
             const urlError = urlErrors[item.id];
+            const labelValue = labelDrafts[item.id] ?? item.label;
             return (
               <div
                 key={item.id}
@@ -253,10 +265,26 @@ export function SocialHubInspector({
                 <input
                   type="text"
                   maxLength={60}
-                  value={item.label}
+                  value={labelValue}
                   onChange={(event) => {
-                    if (event.target.value.trim()) {
-                      updateLink(item.id, { label: event.target.value });
+                    const value = event.target.value;
+                    setLabelDrafts((prev) => ({ ...prev, [item.id]: value }));
+                    if (value.trim()) {
+                      updateLink(item.id, { label: value });
+                    }
+                  }}
+                  onBlur={() => {
+                    const trimmed = (labelDrafts[item.id] ?? item.label).trim();
+                    if (!trimmed) {
+                      setLabelDrafts((prev) => ({
+                        ...prev,
+                        [item.id]: item.label,
+                      }));
+                      return;
+                    }
+                    setLabelDrafts((prev) => ({ ...prev, [item.id]: trimmed }));
+                    if (trimmed !== item.label) {
+                      updateLink(item.id, { label: trimmed });
                     }
                   }}
                   placeholder="Label"

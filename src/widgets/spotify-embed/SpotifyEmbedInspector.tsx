@@ -15,6 +15,7 @@ export function SpotifyEmbedInspector({
   onChangeProps,
 }: WidgetInspectorProps<SpotifyEmbedProps>) {
   const [urlInput, setUrlInput] = useState(props.spotifyUrl);
+  const [titleDraft, setTitleDraft] = useState(props.title);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -24,6 +25,10 @@ export function SpotifyEmbedInspector({
     setErrorMessage(null);
     setStatusMessage(null);
   }, [id, props.spotifyUrl]);
+
+  useEffect(() => {
+    setTitleDraft(props.title);
+  }, [id, props.title]);
 
   const commitProps = (next: SpotifyEmbedProps) => {
     const parsed = SpotifyEmbedPropsSchema.safeParse(next);
@@ -188,10 +193,23 @@ export function SpotifyEmbedInspector({
         <input
           type="text"
           maxLength={120}
-          value={props.title}
+          value={titleDraft}
           onChange={(event) => {
-            if (event.target.value.trim()) {
-              commitProps({ ...props, title: event.target.value });
+            const value = event.target.value;
+            setTitleDraft(value);
+            if (value.trim()) {
+              commitProps({ ...props, title: value });
+            }
+          }}
+          onBlur={() => {
+            const trimmed = titleDraft.trim();
+            if (!trimmed) {
+              setTitleDraft(props.title);
+              return;
+            }
+            setTitleDraft(trimmed);
+            if (trimmed !== props.title) {
+              commitProps({ ...props, title: trimmed });
             }
           }}
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
@@ -212,6 +230,13 @@ export function SpotifyEmbedInspector({
               authorName: event.target.value ? event.target.value : undefined,
             })
           }
+          onBlur={() => {
+            const trimmed = (props.authorName ?? "").trim();
+            const next = trimmed || undefined;
+            if (next !== props.authorName) {
+              commitProps({ ...props, authorName: next });
+            }
+          }}
           placeholder="Optional artist or playlist author"
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />

@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { createWidgetEnvelopeSchema } from "@/widgets/schema";
+import {
+  createWidgetEnvelopeSchema,
+  requiredTextSchema,
+} from "@/widgets/schema";
 
 export const DOODLE_WIDTH = 320;
 export const DOODLE_HEIGHT = 160;
@@ -68,10 +71,11 @@ export const MediaRecommendationSchema = z.object({
 export type MediaRecommendation = z.infer<typeof MediaRecommendationSchema>;
 
 export const GuestbookPropsSchema = z.object({
-  title: z.string().trim().min(1).max(60).default("Guestbook & Doodle Box"),
+  title: requiredTextSchema(60, "Title is required").default(
+    "Guestbook & Doodle Box",
+  ),
   subtitle: z
     .string()
-    .trim()
     .max(160)
     .default("Leave a note, stamp, doodle, or media recommendation."),
   allowDoodles: z.boolean().default(true),

@@ -1,12 +1,20 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { WidgetInspectorProps } from "@/widgets/schema";
 import { GuestbookPropsSchema, type GuestbookProps } from "./schema";
 
 export function GuestbookInspector({
+  id,
   props,
   onChangeProps,
 }: WidgetInspectorProps<GuestbookProps>) {
+  const [titleDraft, setTitleDraft] = useState(props.title);
+
+  useEffect(() => {
+    setTitleDraft(props.title);
+  }, [id, props.title]);
+
   const commitProps = (patch: Partial<GuestbookProps>) => {
     const parsed = GuestbookPropsSchema.safeParse({
       ...props,
@@ -24,10 +32,25 @@ export function GuestbookInspector({
         <input
           type="text"
           maxLength={60}
-          value={props.title}
-          onChange={(event) =>
-            commitProps({ title: event.target.value || "Guestbook" })
-          }
+          value={titleDraft}
+          onChange={(event) => {
+            const value = event.target.value;
+            setTitleDraft(value);
+            if (value.trim()) {
+              commitProps({ title: value });
+            }
+          }}
+          onBlur={() => {
+            const trimmed = titleDraft.trim();
+            if (!trimmed) {
+              setTitleDraft(props.title);
+              return;
+            }
+            setTitleDraft(trimmed);
+            if (trimmed !== props.title) {
+              commitProps({ title: trimmed });
+            }
+          }}
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
       </label>
@@ -39,6 +62,12 @@ export function GuestbookInspector({
           maxLength={160}
           value={props.subtitle}
           onChange={(event) => commitProps({ subtitle: event.target.value })}
+          onBlur={() => {
+            const trimmed = props.subtitle.trim();
+            if (trimmed !== props.subtitle) {
+              commitProps({ subtitle: trimmed });
+            }
+          }}
           className="resize-y rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
       </label>

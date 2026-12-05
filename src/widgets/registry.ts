@@ -380,6 +380,104 @@ export function createWidgetInstance<TType extends WidgetType>(
   return WidgetSchema.parse(candidate);
 }
 
+export function trimPageDocumentTextFields(doc: PageDocument): PageDocument {
+  const trimOptional = (value: string | undefined): string | undefined => {
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : undefined;
+  };
+
+  return {
+    ...doc,
+    profile: {
+      ...doc.profile,
+      displayName: doc.profile.displayName.trim(),
+      tagline: trimOptional(doc.profile.tagline),
+      bio: trimOptional(doc.profile.bio),
+      badgeText: trimOptional(doc.profile.badgeText),
+    },
+    widgets: doc.widgets.map((widget) => {
+      switch (widget.type) {
+        case "text-sticker":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              title: trimOptional(widget.props.title),
+              body: widget.props.body.trim(),
+              emoji: trimOptional(widget.props.emoji),
+            },
+          };
+        case "social-hub":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              title: trimOptional(widget.props.title),
+              links: widget.props.links.map((link) => ({
+                ...link,
+                label: link.label.trim(),
+              })),
+            },
+          };
+        case "spotify-embed":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              title: widget.props.title.trim(),
+              authorName: trimOptional(widget.props.authorName),
+            },
+          };
+        case "culture-shelf":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              title: widget.props.title.trim(),
+              items: widget.props.items.map((item) => ({
+                ...item,
+                title: item.title.trim(),
+                note: trimOptional(item.note),
+              })),
+            },
+          };
+        case "flip-card":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              name: widget.props.name.trim(),
+              role: widget.props.role.trim(),
+              vibePill: widget.props.vibePill.trim(),
+              bio: widget.props.bio.trim(),
+            },
+          };
+        case "direct-email":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              buttonLabel: widget.props.buttonLabel.trim(),
+              modalTitle: widget.props.modalTitle.trim(),
+              description: widget.props.description.trim(),
+              placeholder: widget.props.placeholder.trim(),
+              submitLabel: widget.props.submitLabel.trim(),
+            },
+          };
+        case "guestbook":
+          return {
+            ...widget,
+            props: {
+              ...widget.props,
+              title: widget.props.title.trim(),
+              subtitle: widget.props.subtitle.trim(),
+            },
+          };
+      }
+    }),
+  };
+}
+
 export function validatePageDocument(input: unknown): PageDocument {
   return PageDocumentSchema.parse(input);
 }

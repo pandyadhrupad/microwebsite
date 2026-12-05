@@ -95,7 +95,8 @@ function isEditableElement(target: EventTarget | null): boolean {
     tag === "INPUT" ||
     tag === "TEXTAREA" ||
     tag === "SELECT" ||
-    target.isContentEditable
+    target.isContentEditable ||
+    Boolean(target.closest('[contenteditable="true"], [contenteditable=""]'))
   );
 }
 
@@ -217,10 +218,13 @@ export function EditorWorkspace() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const mod = event.metaKey || event.ctrlKey;
-      const inInput = isEditableElement(event.target);
+      if (isEditableElement(event.target)) {
+        return;
+      }
 
-      if (mod && event.key.toLowerCase() === "z" && !inInput) {
+      const mod = event.metaKey || event.ctrlKey;
+
+      if (mod && event.key.toLowerCase() === "z") {
         event.preventDefault();
         if (event.shiftKey) {
           handleRedo();
@@ -230,13 +234,9 @@ export function EditorWorkspace() {
         return;
       }
 
-      if (mod && event.key.toLowerCase() === "y" && !inInput) {
+      if (mod && event.key.toLowerCase() === "y") {
         event.preventDefault();
         handleRedo();
-        return;
-      }
-
-      if (inInput) {
         return;
       }
 

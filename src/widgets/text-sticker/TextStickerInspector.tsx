@@ -66,12 +66,11 @@ export function TextStickerInspector({
 
   const handleBodyChange = (nextValue: string) => {
     setBodyDraft(nextValue);
-    const trimmed = nextValue.trim();
-    if (!trimmed) {
+    if (!nextValue.trim()) {
       setBodyError("Body text is required.");
       return;
     }
-    if (trimmed.length > 1000) {
+    if (nextValue.length > 1000) {
       setBodyError("Body text must be 1000 characters or fewer.");
       return;
     }
@@ -118,6 +117,13 @@ export function TextStickerInspector({
                 emoji: event.target.value ? event.target.value : undefined,
               })
             }
+            onBlur={() => {
+              const trimmed = (props.emoji ?? "").trim();
+              const next = trimmed || undefined;
+              if (next !== props.emoji) {
+                commitProps({ emoji: next });
+              }
+            }}
             placeholder="✨"
             className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
           />
@@ -134,6 +140,13 @@ export function TextStickerInspector({
                 title: event.target.value ? event.target.value : undefined,
               })
             }
+            onBlur={() => {
+              const trimmed = (props.title ?? "").trim();
+              const next = trimmed || undefined;
+              if (next !== props.title) {
+                commitProps({ title: next });
+              }
+            }}
             placeholder="Optional heading"
             className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
           />
@@ -161,9 +174,16 @@ export function TextStickerInspector({
           value={bodyDraft}
           onChange={(event) => handleBodyChange(event.target.value)}
           onBlur={() => {
-            if (!bodyDraft.trim()) {
+            const trimmed = bodyDraft.trim();
+            if (!trimmed) {
               setBodyDraft(props.body);
               setBodyError(null);
+              return;
+            }
+            setBodyDraft(trimmed);
+            setBodyError(null);
+            if (trimmed !== props.body) {
+              commitProps({ body: trimmed });
             }
           }}
           className="resize-y rounded-lg border border-stone-200 bg-white px-2.5 py-2 text-sm text-stone-900 outline-none focus:border-stone-500"

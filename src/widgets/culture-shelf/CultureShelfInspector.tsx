@@ -172,6 +172,12 @@ export function CultureShelfInspector({
               title: event.target.value,
             })
           }
+          onBlur={() => {
+            const trimmed = props.title.trim();
+            if (trimmed !== props.title) {
+              commitProps({ ...props, title: trimmed });
+            }
+          }}
           placeholder="Culture Shelf"
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
@@ -457,6 +463,13 @@ export function CultureShelfInspector({
                     note: event.target.value ? event.target.value : undefined,
                   })
                 }
+                onBlur={() => {
+                  const trimmed = (item.note ?? "").trim();
+                  const next = trimmed || undefined;
+                  if (next !== item.note) {
+                    updateItem(item.id, { note: next });
+                  }
+                }}
                 placeholder="Optional micro-note…"
                 className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs text-stone-800 outline-none focus:border-stone-500"
               />

@@ -1,11 +1,14 @@
 import { z } from "zod";
-import { createWidgetEnvelopeSchema } from "@/widgets/schema";
+import {
+  createWidgetEnvelopeSchema,
+  requiredTextSchema,
+} from "@/widgets/schema";
 
 export const TextStickerPropsSchema = z.object({
   variant: z.enum(["note", "heading", "badge", "sticker"]).default("note"),
-  title: z.string().trim().max(120).optional(),
-  body: z.string().trim().min(1).max(1000),
-  emoji: z.string().trim().max(16).optional(),
+  title: z.string().max(120).optional(),
+  body: requiredTextSchema(1000, "Body text is required"),
+  emoji: z.string().max(16).optional(),
   align: z.enum(["left", "center", "right"]).default("left"),
   fontPreset: z.enum(["sans", "serif", "mono", "handwritten"]).default("sans"),
   titleFontSize: z.number().finite().min(12).max(48).optional(),

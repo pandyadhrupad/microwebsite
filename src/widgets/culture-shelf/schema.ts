@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   SafeHttpUrlSchema,
   createWidgetEnvelopeSchema,
+  requiredTextSchema,
 } from "@/widgets/schema";
 
 export const CultureMediaTypeSchema = z.enum(["movie", "tv", "anime"]);
@@ -30,19 +31,19 @@ export const CultureShelfItemSchema = z.object({
   id: z.string().trim().min(1).max(64),
   mediaType: CultureMediaTypeSchema,
   externalId: z.string().trim().max(64).optional(),
-  title: z.string().trim().min(1).max(140),
+  title: requiredTextSchema(140, "Title is required"),
   year: z.number().int().min(1900).max(2100).optional(),
   posterUrl: SafeHttpUrlSchema.optional(),
   status: CultureStatusSchema.default("completed"),
   rating: z.number().finite().min(0).max(10).optional(),
   episodes: z.number().int().min(1).max(5000).optional(),
-  note: z.string().trim().max(140).optional(),
+  note: z.string().max(140).optional(),
 });
 
 export type CultureShelfItem = z.infer<typeof CultureShelfItemSchema>;
 
 export const CultureShelfPropsSchema = z.object({
-  title: z.string().trim().max(80).default("Culture Shelf"),
+  title: z.string().max(80).default("Culture Shelf"),
   layout: z.enum(["grid", "list"]).default("grid"),
   items: z.array(CultureShelfItemSchema).max(24),
 });

@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { createWidgetEnvelopeSchema } from "@/widgets/schema";
+import {
+  createWidgetEnvelopeSchema,
+  requiredTextSchema,
+} from "@/widgets/schema";
 
 export const DirectEmailPresetSchema = z.enum([
   "send-note",
@@ -60,21 +63,25 @@ export const DIRECT_EMAIL_PRESET_CONFIGS: Record<
 
 export const DirectEmailPropsSchema = z.object({
   preset: DirectEmailPresetSchema.default("send-note"),
-  buttonLabel: z.string().trim().min(1).max(60).default("Send me a note"),
-  modalTitle: z.string().trim().min(1).max(80).default("Send me a note"),
+  buttonLabel: requiredTextSchema(60, "Button label is required").default(
+    "Send me a note",
+  ),
+  modalTitle: requiredTextSchema(80, "Modal title is required").default(
+    "Send me a note",
+  ),
   description: z
     .string()
-    .trim()
     .max(220)
     .default(
       "Drop a quick hello, link, or thoughtful note. Delivered straight to my inbox.",
     ),
   placeholder: z
     .string()
-    .trim()
     .max(160)
     .default("Hey! Loved your latest project..."),
-  submitLabel: z.string().trim().min(1).max(40).default("Send note"),
+  submitLabel: requiredTextSchema(40, "Submit label is required").default(
+    "Send note",
+  ),
   allowReplyTo: z.boolean().default(true),
   requireName: z.boolean().default(false),
 });

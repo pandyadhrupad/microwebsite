@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   SafeHttpUrlSchema,
   createWidgetEnvelopeSchema,
+  requiredTextSchema,
 } from "@/widgets/schema";
 
 export const SpotifyItemTypeSchema = z.enum([
@@ -91,8 +92,8 @@ export const SpotifyEmbedPropsSchema = z.object({
   }, "Must be a valid Spotify embed URL"),
   itemType: SpotifyItemTypeSchema,
   spotifyId: z.string().trim().regex(SPOTIFY_ID_REGEX),
-  title: z.string().trim().min(1).max(120),
-  authorName: z.string().trim().max(120).optional(),
+  title: requiredTextSchema(120, "Title is required"),
+  authorName: z.string().max(120).optional(),
   thumbnailUrl: SafeHttpUrlSchema.optional(),
   compact: z.boolean().default(false),
   showHeader: z.boolean().default(true),

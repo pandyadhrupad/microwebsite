@@ -100,8 +100,14 @@ export function WidgetInspectorPanel({
                 }
               }}
               onBlur={() => {
-                if (!nameDraft.trim()) {
+                const trimmed = nameDraft.trim();
+                if (!trimmed) {
                   setNameDraft(profile.displayName);
+                  return;
+                }
+                setNameDraft(trimmed);
+                if (trimmed !== profile.displayName) {
+                  commitProfile({ displayName: trimmed });
                 }
               }}
               className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
@@ -121,6 +127,13 @@ export function WidgetInspectorPanel({
                   tagline: event.target.value ? event.target.value : undefined,
                 })
               }
+              onBlur={() => {
+                const trimmed = (profile.tagline ?? "").trim();
+                const next = trimmed || undefined;
+                if (next !== profile.tagline) {
+                  commitProfile({ tagline: next });
+                }
+              }}
               placeholder="Designer, tinkerer & writer"
               className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
             />
@@ -141,6 +154,13 @@ export function WidgetInspectorPanel({
                     : undefined,
                 })
               }
+              onBlur={() => {
+                const trimmed = (profile.badgeText ?? "").trim();
+                const next = trimmed || undefined;
+                if (next !== profile.badgeText) {
+                  commitProfile({ badgeText: next });
+                }
+              }}
               placeholder="Available for collabs"
               className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
             />
@@ -157,6 +177,13 @@ export function WidgetInspectorPanel({
                   bio: event.target.value ? event.target.value : undefined,
                 })
               }
+              onBlur={() => {
+                const trimmed = (profile.bio ?? "").trim();
+                const next = trimmed || undefined;
+                if (next !== profile.bio) {
+                  commitProfile({ bio: next });
+                }
+              }}
               placeholder="Short bio shown on your Bento visiting card"
               className="resize-y rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
             />

@@ -70,13 +70,21 @@ export const ThemeSettingsSchema = z.object({
 
 export type ThemeSettings = z.infer<typeof ThemeSettingsSchema>;
 
+export function requiredTextSchema(max: number, message = "Value is required") {
+  return z
+    .string()
+    .min(1, message)
+    .max(max)
+    .refine((value) => value.trim().length > 0, message);
+}
+
 export const PublicProfileSchema = z.object({
-  displayName: z.string().trim().min(1).max(80),
-  tagline: z.string().trim().max(160).optional(),
-  bio: z.string().trim().max(400).optional(),
+  displayName: requiredTextSchema(80, "Display name is required"),
+  tagline: z.string().max(160).optional(),
+  bio: z.string().max(400).optional(),
   avatarUrl: SafeHttpUrlSchema.optional(),
   publicWebsite: SafeHttpUrlSchema.optional(),
-  badgeText: z.string().trim().max(40).optional(),
+  badgeText: z.string().max(40).optional(),
 });
 
 export type PublicProfile = z.infer<typeof PublicProfileSchema>;

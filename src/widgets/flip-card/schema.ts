@@ -2,17 +2,18 @@ import { z } from "zod";
 import {
   SafeHttpUrlSchema,
   createWidgetEnvelopeSchema,
+  requiredTextSchema,
 } from "@/widgets/schema";
 
 export const FlipCardFontFamilySchema = z.enum(["sans", "serif", "mono", "hand"]);
 export type FlipCardFontFamily = z.infer<typeof FlipCardFontFamilySchema>;
 
 export const FlipCardPropsSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-  role: z.string().trim().max(100).default(""),
-  vibePill: z.string().trim().max(48).default(""),
+  name: requiredTextSchema(80, "Name is required"),
+  role: z.string().max(100).default(""),
+  vibePill: z.string().max(48).default(""),
   avatarUrl: SafeHttpUrlSchema.optional(),
-  bio: z.string().trim().max(280).default(""),
+  bio: z.string().max(280).default(""),
   websiteUrl: SafeHttpUrlSchema.optional(),
   fontFamily: FlipCardFontFamilySchema.default("sans"),
   fontSize: z.number().finite().min(12).max(24).optional(),

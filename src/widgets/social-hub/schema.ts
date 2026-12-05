@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   SafeHttpUrlSchema,
   createWidgetEnvelopeSchema,
+  requiredTextSchema,
 } from "@/widgets/schema";
 
 export const SocialPlatformSchema = z.enum([
@@ -20,14 +21,14 @@ export type SocialPlatform = z.infer<typeof SocialPlatformSchema>;
 export const SocialLinkItemSchema = z.object({
   id: z.string().trim().min(1).max(64),
   platform: SocialPlatformSchema.default("custom"),
-  label: z.string().trim().min(1).max(60),
+  label: requiredTextSchema(60, "Label is required"),
   url: SafeHttpUrlSchema,
 });
 
 export type SocialLinkItem = z.infer<typeof SocialLinkItemSchema>;
 
 export const SocialHubPropsSchema = z.object({
-  title: z.string().trim().max(80).optional(),
+  title: z.string().max(80).optional(),
   titleFontSize: z.number().finite().min(12).max(48).optional(),
   layout: z.enum(["pills", "grid", "icon-row"]).default("pills"),
   links: z.array(SocialLinkItemSchema).min(1).max(16),

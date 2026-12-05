@@ -12,7 +12,11 @@ import {
   updateDevStore,
 } from "@/lib/dev-store";
 import { generateId } from "@/lib/id";
-import { PageDocumentSchema, type PageDocument } from "@/widgets/registry";
+import {
+  PageDocumentSchema,
+  trimPageDocumentTextFields,
+  type PageDocument,
+} from "@/widgets/registry";
 
 export interface PublicPagePayload {
   id: string;
@@ -180,7 +184,17 @@ export async function publishPageForUser(input: {
   | { ok: false; status: number; error: string }
 > {
   const handle = normalizeHandle(input.handle);
-  const parsedDoc = PageDocumentSchema.safeParse(input.document);
+  const preParsedDoc = PageDocumentSchema.safeParse(input.document);
+  if (!preParsedDoc.success) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Page document failed schema validation.",
+    };
+  }
+  const parsedDoc = PageDocumentSchema.safeParse(
+    trimPageDocumentTextFields(preParsedDoc.data),
+  );
   if (!parsedDoc.success) {
     return {
       ok: false,

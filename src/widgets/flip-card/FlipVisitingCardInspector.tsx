@@ -73,145 +73,220 @@ export function FlipVisitingCardInspector({
         </div>
       </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-stone-600">Name</span>
-        <input
-          type="text"
-          maxLength={80}
-          value={nameDraft}
-          onChange={(event) => {
-            const value = event.target.value;
-            setNameDraft(value);
-            if (value.trim()) {
-              commitProps({ ...props, name: value });
-            }
-          }}
-          onBlur={() => {
-            if (!nameDraft.trim()) {
-              setNameDraft(props.name);
-            }
-          }}
-          className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-stone-600">Role / Title</span>
-        <input
-          type="text"
-          maxLength={100}
-          value={props.role}
-          onChange={(event) => commitProps({ ...props, role: event.target.value })}
-          placeholder="Product Designer & Zine Maker"
-          className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-stone-600">Vibe Pill</span>
-        <input
-          type="text"
-          maxLength={48}
-          value={props.vibePill}
-          onChange={(event) =>
-            commitProps({ ...props, vibePill: event.target.value })
-          }
-          placeholder="☕ Slow web & shaders"
-          className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-stone-600">
-          Avatar Image URL (optional)
+      <section
+        data-panel="front-bio"
+        aria-label="Front Bio settings"
+        className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3"
+      >
+        <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
+          Front Bio (Identity)
         </span>
-        <input
-          type="url"
-          value={avatarDraft}
-          onChange={(event) => {
-            const value = event.target.value;
-            setAvatarDraft(value);
-            if (!value.trim()) {
-              setAvatarError(null);
-              commitProps({ ...props, avatarUrl: undefined });
-              return;
-            }
-            const parsed = SafeHttpUrlSchema.safeParse(value);
-            if (!parsed.success) {
-              setAvatarError("Enter a valid http:// or https:// image URL");
-              return;
-            }
-            setAvatarError(null);
-            commitProps({ ...props, avatarUrl: parsed.data });
-          }}
-          onBlur={() => {
-            if (avatarError) {
-              setAvatarDraft(props.avatarUrl ?? "");
-              setAvatarError(null);
-            }
-          }}
-          placeholder="https://..."
-          className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-stone-500"
-        />
-        {avatarError ? (
-          <span className="text-[11px] font-medium text-red-600">
-            {avatarError}
+
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-stone-600">Name</span>
+          <input
+            type="text"
+            maxLength={80}
+            value={nameDraft}
+            onChange={(event) => {
+              const value = event.target.value;
+              setNameDraft(value);
+              if (value.trim()) {
+                commitProps({ ...props, name: value });
+              }
+            }}
+            onBlur={() => {
+              const trimmed = nameDraft.trim();
+              if (!trimmed) {
+                setNameDraft(props.name);
+                return;
+              }
+              setNameDraft(trimmed);
+              if (trimmed !== props.name) {
+                commitProps({ ...props, name: trimmed });
+              }
+            }}
+            className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-stone-600">
+            Role / Title
           </span>
-        ) : null}
-      </label>
+          <input
+            type="text"
+            maxLength={100}
+            value={props.role}
+            onChange={(event) =>
+              commitProps({ ...props, role: event.target.value })
+            }
+            onBlur={() => {
+              const trimmed = props.role.trim();
+              if (trimmed !== props.role) {
+                commitProps({ ...props, role: trimmed });
+              }
+            }}
+            placeholder="Product Designer & Zine Maker"
+            className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
+          />
+        </label>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-stone-600">
-          Back Bio
-        </span>
-        <textarea
-          rows={3}
-          maxLength={280}
-          value={props.bio}
-          onChange={(event) => commitProps({ ...props, bio: event.target.value })}
-          placeholder="Short public bio for the back of your visiting card"
-          className="resize-y rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1">
-        <span className="text-xs font-semibold text-stone-600">
-          Public Website URL (optional)
-        </span>
-        <input
-          type="url"
-          value={websiteDraft}
-          onChange={(event) => {
-            const value = event.target.value;
-            setWebsiteDraft(value);
-            if (!value.trim()) {
-              setWebsiteError(null);
-              commitProps({ ...props, websiteUrl: undefined });
-              return;
-            }
-            const parsed = SafeHttpUrlSchema.safeParse(value);
-            if (!parsed.success) {
-              setWebsiteError("Enter a valid http:// or https:// URL");
-              return;
-            }
-            setWebsiteError(null);
-            commitProps({ ...props, websiteUrl: parsed.data });
-          }}
-          onBlur={() => {
-            if (websiteError) {
-              setWebsiteDraft(props.websiteUrl ?? "");
-              setWebsiteError(null);
-            }
-          }}
-          placeholder="https://example.com"
-          className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-stone-500"
-        />
-        {websiteError ? (
-          <span className="text-[11px] font-medium text-red-600">
-            {websiteError}
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-stone-600">
+            Vibe Pill
           </span>
-        ) : null}
-      </label>
+          <input
+            type="text"
+            maxLength={48}
+            value={props.vibePill}
+            onChange={(event) =>
+              commitProps({ ...props, vibePill: event.target.value })
+            }
+            onBlur={() => {
+              const trimmed = props.vibePill.trim();
+              if (trimmed !== props.vibePill) {
+                commitProps({ ...props, vibePill: trimmed });
+              }
+            }}
+            placeholder="☕ Slow web & shaders"
+            className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-stone-600">
+            Avatar Image URL (optional)
+          </span>
+          <input
+            type="url"
+            value={avatarDraft}
+            onChange={(event) => {
+              const value = event.target.value;
+              setAvatarDraft(value);
+              if (!value.trim()) {
+                setAvatarError(null);
+                commitProps({ ...props, avatarUrl: undefined });
+                return;
+              }
+              const parsed = SafeHttpUrlSchema.safeParse(value);
+              if (!parsed.success) {
+                setAvatarError("Enter a valid http:// or https:// image URL");
+                return;
+              }
+              setAvatarError(null);
+              commitProps({ ...props, avatarUrl: parsed.data });
+            }}
+            onBlur={() => {
+              if (avatarError) {
+                setAvatarDraft(props.avatarUrl ?? "");
+                setAvatarError(null);
+              }
+            }}
+            placeholder="https://..."
+            className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-stone-500"
+          />
+          {avatarError ? (
+            <span className="text-[11px] font-medium text-red-600">
+              {avatarError}
+            </span>
+          ) : null}
+        </label>
+      </section>
+
+      <section
+        data-panel="back-bio"
+        aria-label="Back Bio settings"
+        className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3"
+      >
+        <span className="text-xs font-bold uppercase tracking-wider text-stone-500">
+          Back Bio (QR & vCard)
+        </span>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-stone-600">
+            Back Bio
+          </span>
+          <textarea
+            rows={3}
+            maxLength={280}
+            value={props.bio}
+            onChange={(event) =>
+              commitProps({ ...props, bio: event.target.value })
+            }
+            onBlur={() => {
+              const trimmed = props.bio.trim();
+              if (trimmed !== props.bio) {
+                commitProps({ ...props, bio: trimmed });
+              }
+            }}
+            placeholder="Short public bio for the back of your visiting card"
+            className="resize-y rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-stone-600">
+            Public Website URL (optional)
+          </span>
+          <input
+            type="url"
+            value={websiteDraft}
+            onChange={(event) => {
+              const value = event.target.value;
+              setWebsiteDraft(value);
+              if (!value.trim()) {
+                setWebsiteError(null);
+                commitProps({ ...props, websiteUrl: undefined });
+                return;
+              }
+              const parsed = SafeHttpUrlSchema.safeParse(value);
+              if (!parsed.success) {
+                setWebsiteError("Enter a valid http:// or https:// URL");
+                return;
+              }
+              setWebsiteError(null);
+              commitProps({ ...props, websiteUrl: parsed.data });
+            }}
+            onBlur={() => {
+              if (websiteError) {
+                setWebsiteDraft(props.websiteUrl ?? "");
+                setWebsiteError(null);
+              }
+            }}
+            placeholder="https://example.com"
+            className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-stone-500"
+          />
+          {websiteError ? (
+            <span className="text-[11px] font-medium text-red-600">
+              {websiteError}
+            </span>
+          ) : null}
+        </label>
+
+        <div className="flex flex-col gap-2 pt-0.5">
+          <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
+            <span>Show QR code on back</span>
+            <input
+              type="checkbox"
+              checked={props.showQrCode}
+              onChange={(event) =>
+                commitProps({ ...props, showQrCode: event.target.checked })
+              }
+            />
+          </label>
+          <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
+            <span>Show .vcf vCard download</span>
+            <input
+              type="checkbox"
+              checked={props.showVcardButton}
+              onChange={(event) =>
+                commitProps({ ...props, showVcardButton: event.target.checked })
+              }
+            />
+          </label>
+        </div>
+      </section>
 
       <div className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-stone-50 p-2.5">
         <div className="flex flex-col gap-1.5">
@@ -248,29 +323,6 @@ export function FlipVisitingCardInspector({
           presets={TEXT_SIZE_PRESETS}
           onChange={(fontSize) => commitProps({ ...props, fontSize })}
         />
-      </div>
-
-      <div className="flex flex-col gap-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5">
-        <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
-          <span>Show QR code on back</span>
-          <input
-            type="checkbox"
-            checked={props.showQrCode}
-            onChange={(event) =>
-              commitProps({ ...props, showQrCode: event.target.checked })
-            }
-          />
-        </label>
-        <label className="flex items-center justify-between gap-2 text-xs font-medium text-stone-700">
-          <span>Show .vcf vCard download</span>
-          <input
-            type="checkbox"
-            checked={props.showVcardButton}
-            onChange={(event) =>
-              commitProps({ ...props, showVcardButton: event.target.checked })
-            }
-          />
-        </label>
       </div>
     </div>
   );

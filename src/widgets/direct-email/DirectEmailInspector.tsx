@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { WidgetInspectorProps } from "@/widgets/schema";
 import {
   DIRECT_EMAIL_PRESET_CONFIGS,
@@ -18,9 +19,20 @@ const PRESET_OPTIONS: Array<{
 ];
 
 export function DirectEmailInspector({
+  id,
   props,
   onChangeProps,
 }: WidgetInspectorProps<DirectEmailProps>) {
+  const [buttonLabelDraft, setButtonLabelDraft] = useState(props.buttonLabel);
+  const [modalTitleDraft, setModalTitleDraft] = useState(props.modalTitle);
+  const [submitLabelDraft, setSubmitLabelDraft] = useState(props.submitLabel);
+
+  useEffect(() => {
+    setButtonLabelDraft(props.buttonLabel);
+    setModalTitleDraft(props.modalTitle);
+    setSubmitLabelDraft(props.submitLabel);
+  }, [id, props.buttonLabel, props.modalTitle, props.submitLabel]);
+
   const commitProps = (patch: Partial<DirectEmailProps>) => {
     const parsed = DirectEmailPropsSchema.safeParse({
       ...props,
@@ -79,13 +91,28 @@ export function DirectEmailInspector({
         <input
           type="text"
           maxLength={60}
-          value={props.buttonLabel}
-          onChange={(event) =>
-            commitProps({
-              preset: "custom",
-              buttonLabel: event.target.value || "Send me a note",
-            })
-          }
+          value={buttonLabelDraft}
+          onChange={(event) => {
+            const value = event.target.value;
+            setButtonLabelDraft(value);
+            if (value.trim()) {
+              commitProps({
+                preset: "custom",
+                buttonLabel: value,
+              });
+            }
+          }}
+          onBlur={() => {
+            const trimmed = buttonLabelDraft.trim();
+            if (!trimmed) {
+              setButtonLabelDraft(props.buttonLabel);
+              return;
+            }
+            setButtonLabelDraft(trimmed);
+            if (trimmed !== props.buttonLabel) {
+              commitProps({ buttonLabel: trimmed });
+            }
+          }}
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
       </label>
@@ -97,13 +124,28 @@ export function DirectEmailInspector({
         <input
           type="text"
           maxLength={80}
-          value={props.modalTitle}
-          onChange={(event) =>
-            commitProps({
-              preset: "custom",
-              modalTitle: event.target.value || "Send me a note",
-            })
-          }
+          value={modalTitleDraft}
+          onChange={(event) => {
+            const value = event.target.value;
+            setModalTitleDraft(value);
+            if (value.trim()) {
+              commitProps({
+                preset: "custom",
+                modalTitle: value,
+              });
+            }
+          }}
+          onBlur={() => {
+            const trimmed = modalTitleDraft.trim();
+            if (!trimmed) {
+              setModalTitleDraft(props.modalTitle);
+              return;
+            }
+            setModalTitleDraft(trimmed);
+            if (trimmed !== props.modalTitle) {
+              commitProps({ modalTitle: trimmed });
+            }
+          }}
           className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
       </label>
@@ -122,6 +164,12 @@ export function DirectEmailInspector({
               description: event.target.value,
             })
           }
+          onBlur={() => {
+            const trimmed = props.description.trim();
+            if (trimmed !== props.description) {
+              commitProps({ description: trimmed });
+            }
+          }}
           className="resize-y rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm text-stone-900 outline-none focus:border-stone-500"
         />
       </label>
@@ -134,12 +182,27 @@ export function DirectEmailInspector({
           <input
             type="text"
             maxLength={40}
-            value={props.submitLabel}
-            onChange={(event) =>
-              commitProps({
-                submitLabel: event.target.value || "Send note",
-              })
-            }
+            value={submitLabelDraft}
+            onChange={(event) => {
+              const value = event.target.value;
+              setSubmitLabelDraft(value);
+              if (value.trim()) {
+                commitProps({
+                  submitLabel: value,
+                });
+              }
+            }}
+            onBlur={() => {
+              const trimmed = submitLabelDraft.trim();
+              if (!trimmed) {
+                setSubmitLabelDraft(props.submitLabel);
+                return;
+              }
+              setSubmitLabelDraft(trimmed);
+              if (trimmed !== props.submitLabel) {
+                commitProps({ submitLabel: trimmed });
+              }
+            }}
             className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-stone-500"
           />
         </label>
@@ -155,6 +218,12 @@ export function DirectEmailInspector({
             onChange={(event) =>
               commitProps({ placeholder: event.target.value })
             }
+            onBlur={() => {
+              const trimmed = props.placeholder.trim();
+              if (trimmed !== props.placeholder) {
+                commitProps({ placeholder: trimmed });
+              }
+            }}
             className="rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs text-stone-900 outline-none focus:border-stone-500"
           />
         </label>
