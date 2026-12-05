@@ -7,6 +7,7 @@ interface BentoGridProps {
   handle: string;
   profile: PublicProfile;
   widgets: WidgetInstance[];
+  forceMobile?: boolean;
 }
 
 const COL_SPAN_CLASSES: Record<number, string> = {
@@ -23,7 +24,12 @@ const ROW_SPAN_CLASSES: Record<number, string> = {
   4: "md:row-span-4",
 };
 
-export function BentoGrid({ handle, profile, widgets }: BentoGridProps) {
+export function BentoGrid({
+  handle,
+  profile,
+  widgets,
+  forceMobile = false,
+}: BentoGridProps) {
   const visibleWidgets = widgets
     .filter((widget) => !widget.bento.hidden)
     .sort((a, b) => a.bento.order - b.bento.order);
@@ -101,10 +107,20 @@ export function BentoGrid({ handle, profile, widgets }: BentoGridProps) {
       </header>
 
       {/* Responsive 4-column Bento Grid */}
-      <div className="grid auto-rows-[minmax(150px,auto)] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+      <div
+        className={
+          forceMobile
+            ? "grid auto-rows-[minmax(150px,auto)] grid-cols-1 gap-4"
+            : "grid auto-rows-[minmax(150px,auto)] grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4"
+        }
+      >
         {visibleWidgets.map((widget) => {
-          const colClass = COL_SPAN_CLASSES[widget.bento.colSpan] ?? COL_SPAN_CLASSES[2];
-          const rowClass = ROW_SPAN_CLASSES[widget.bento.rowSpan] ?? ROW_SPAN_CLASSES[1];
+          const colClass = forceMobile
+            ? ""
+            : (COL_SPAN_CLASSES[widget.bento.colSpan] ?? COL_SPAN_CLASSES[2]);
+          const rowClass = forceMobile
+            ? ""
+            : (ROW_SPAN_CLASSES[widget.bento.rowSpan] ?? ROW_SPAN_CLASSES[1]);
           return (
             <div
               key={widget.id}

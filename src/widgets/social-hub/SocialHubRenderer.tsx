@@ -36,7 +36,7 @@ export function SocialHubRenderer({
   return (
     <section
       aria-label={props.title ?? "Social links"}
-      className="flex h-full w-full flex-col justify-between gap-3 rounded-2xl border p-4 sm:p-5"
+      className="flex h-full w-full flex-col justify-start gap-2.5 rounded-2xl border p-4 sm:p-5"
       style={{
         backgroundColor: "var(--mp-surface-bg)",
         borderColor: "var(--mp-surface-border)",
@@ -46,7 +46,14 @@ export function SocialHubRenderer({
     >
       {props.title ? (
         <header className="flex items-center justify-between gap-2">
-          <h3 className="m-0 text-sm font-bold uppercase tracking-wider opacity-75">
+          <h3
+            className="m-0 text-sm font-bold uppercase tracking-wider opacity-75"
+            style={
+              props.titleFontSize
+                ? { fontSize: `${props.titleFontSize}px` }
+                : undefined
+            }
+          >
             {props.title}
           </h3>
           <span

@@ -8,6 +8,8 @@ export const TextStickerPropsSchema = z.object({
   emoji: z.string().trim().max(16).optional(),
   align: z.enum(["left", "center", "right"]).default("left"),
   fontPreset: z.enum(["sans", "serif", "mono", "handwritten"]).default("sans"),
+  titleFontSize: z.number().finite().min(12).max(48).optional(),
+  bodyFontSize: z.number().finite().min(12).max(48).optional(),
 });
 
 export type TextStickerProps = z.infer<typeof TextStickerPropsSchema>;

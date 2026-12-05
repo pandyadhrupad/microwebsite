@@ -28,6 +28,7 @@ export type SocialLinkItem = z.infer<typeof SocialLinkItemSchema>;
 
 export const SocialHubPropsSchema = z.object({
   title: z.string().trim().max(80).optional(),
+  titleFontSize: z.number().finite().min(12).max(48).optional(),
   layout: z.enum(["pills", "grid", "icon-row"]).default("pills"),
   links: z.array(SocialLinkItemSchema).min(1).max(16),
 });

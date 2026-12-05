@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { LayoutGrid, Sparkles } from "lucide-react";
+import { sanitizeAndScopeCustomCss } from "@/lib/css-sanitizer";
 import { getThemePreset } from "@/lib/themes";
 import type { PageDocument } from "@/widgets/registry";
 import type { LayoutMode } from "@/widgets/schema";
@@ -13,6 +14,7 @@ interface PageRendererProps {
   document: PageDocument;
   activeMode?: LayoutMode;
   showModeSwitch?: boolean;
+  modeBasePath?: string;
 }
 
 export function PageRenderer({
@@ -21,9 +23,15 @@ export function PageRenderer({
   document,
   activeMode,
   showModeSwitch = true,
+  modeBasePath,
 }: PageRendererProps) {
+  const resolvedModeBasePath = modeBasePath ?? `/${handle}`;
   const mode = activeMode ?? document.mode;
   const preset = getThemePreset(document.theme.preset);
+  const { css: scopedCustomCss } = sanitizeAndScopeCustomCss(
+    document.theme.customCss,
+    pageId,
+  );
 
   const rootStyle = {
     "--mp-bg": document.theme.backgroundColor ?? preset.pageBackground,
@@ -47,6 +55,7 @@ export function PageRenderer({
       data-theme-preset={document.theme.preset}
       style={rootStyle}
     >
+      {scopedCustomCss ? <style>{scopedCustomCss}</style> : null}
       <div className="mx-auto flex w-full max-w-[960px] flex-col gap-6">
         {/* Compact Public Page Top Bar */}
         <nav
@@ -77,7 +86,7 @@ export function PageRenderer({
               style={{ borderColor: "var(--mp-surface-border)" }}
             >
               <Link
-                href={`/${handle}?mode=canvas`}
+                href={`${resolvedModeBasePath}?mode=canvas`}
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors"
                 style={
                   mode === "canvas"
@@ -92,7 +101,7 @@ export function PageRenderer({
                 <span>Canvas</span>
               </Link>
               <Link
-                href={`/${handle}?mode=bento`}
+                href={`${resolvedModeBasePath}?mode=bento`}
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors"
                 style={
                   mode === "bento"

@@ -110,6 +110,12 @@ export interface WidgetRendererProps<TProps> {
   isPreview?: boolean;
 }
 
+export interface WidgetInspectorProps<TProps> {
+  id: string;
+  props: TProps;
+  onChangeProps: (nextProps: TProps) => void;
+}
+
 export interface WidgetRegistryEntry<
   TType extends string = string,
   TPropsSchema extends z.ZodTypeAny = z.ZodTypeAny,
@@ -126,6 +132,7 @@ export interface WidgetRegistryEntry<
   defaultStyle: WidgetStyle;
   defaultProps: z.infer<TPropsSchema>;
   Renderer: ComponentType<WidgetRendererProps<z.infer<TPropsSchema>>>;
+  Inspector: ComponentType<WidgetInspectorProps<z.infer<TPropsSchema>>>;
 }
 
 export function buildWidgetInlineStyle(style: WidgetStyle): CSSProperties {

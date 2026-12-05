@@ -8,9 +8,14 @@ import { WidgetFrame } from "./WidgetFrame";
 interface CanvasSurfaceProps {
   widgets: WidgetInstance[];
   canvasConfig: CanvasConfig;
+  forceMobile?: boolean;
 }
 
-export function CanvasSurface({ widgets, canvasConfig }: CanvasSurfaceProps) {
+export function CanvasSurface({
+  widgets,
+  canvasConfig,
+  forceMobile = false,
+}: CanvasSurfaceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
 
@@ -49,42 +54,44 @@ export function CanvasSurface({ widgets, canvasConfig }: CanvasSurfaceProps) {
   return (
     <>
       {/* Desktop / Tablet scaled canonical collage surface */}
-      <div
-        ref={containerRef}
-        className="hidden w-full md:block"
-        style={{ height: `${Math.round(maxWidgetBottom * scale)}px` }}
-      >
+      {!forceMobile ? (
         <div
-          className="relative origin-top-left"
-          style={{
-            width: `${canonicalWidth}px`,
-            height: `${maxWidgetBottom}px`,
-            transform: `scale(${scale})`,
-          }}
+          ref={containerRef}
+          className="hidden w-full md:block"
+          style={{ height: `${Math.round(maxWidgetBottom * scale)}px` }}
         >
-          {widgets.map((widget) => (
-            <div
-              key={widget.id}
-              data-widget-id={widget.id}
-              data-widget-type={widget.type}
-              className="absolute"
-              style={{
-                left: `${widget.canvas.x}px`,
-                top: `${widget.canvas.y}px`,
-                width: `${widget.canvas.width}px`,
-                height: `${widget.canvas.height}px`,
-                zIndex: widget.canvas.zIndex,
-                transform: `rotate(${widget.canvas.rotation}deg)`,
-              }}
-            >
-              <WidgetFrame widget={widget} mode="canvas" />
-            </div>
-          ))}
+          <div
+            className="relative origin-top-left"
+            style={{
+              width: `${canonicalWidth}px`,
+              height: `${maxWidgetBottom}px`,
+              transform: `scale(${scale})`,
+            }}
+          >
+            {widgets.map((widget) => (
+              <div
+                key={widget.id}
+                data-widget-id={widget.id}
+                data-widget-type={widget.type}
+                className="absolute"
+                style={{
+                  left: `${widget.canvas.x}px`,
+                  top: `${widget.canvas.y}px`,
+                  width: `${widget.canvas.width}px`,
+                  height: `${widget.canvas.height}px`,
+                  zIndex: widget.canvas.zIndex,
+                  transform: `rotate(${widget.canvas.rotation}deg)`,
+                }}
+              >
+                <WidgetFrame widget={widget} mode="canvas" />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Mobile legible reflow stack */}
-      <div className="flex flex-col gap-4 md:hidden">
+      <div className={forceMobile ? "flex flex-col gap-4" : "flex flex-col gap-4 md:hidden"}>
         {mobileOrderedWidgets.map((widget) => {
           const gentleTilt = Math.max(-2, Math.min(2, widget.canvas.rotation * 0.25));
           return (

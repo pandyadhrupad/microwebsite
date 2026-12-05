@@ -25,6 +25,12 @@ export function TextStickerRenderer({
   };
 
   const alignClasses = ALIGN_CLASS_MAP[props.align];
+  const titleFontStyle = props.titleFontSize
+    ? { fontSize: `${props.titleFontSize}px` }
+    : undefined;
+  const bodyFontStyle = props.bodyFontSize
+    ? { fontSize: `${props.bodyFontSize}px` }
+    : undefined;
 
   if (props.variant === "badge" || props.variant === "sticker") {
     return (
@@ -44,12 +50,18 @@ export function TextStickerRenderer({
             </span>
           ) : null}
           {props.title ? (
-            <span className="text-xs font-bold uppercase tracking-wider opacity-80">
+            <span
+              className="text-xs font-bold uppercase tracking-wider opacity-80"
+              style={titleFontStyle}
+            >
               {props.title}
             </span>
           ) : null}
         </div>
-        <p className="m-0 text-sm font-semibold leading-snug break-words">
+        <p
+          className="m-0 text-sm font-semibold leading-snug break-words"
+          style={bodyFontStyle}
+        >
           {props.body}
         </p>
       </div>
@@ -74,12 +86,18 @@ export function TextStickerRenderer({
             </span>
           ) : null}
           {props.title ? (
-            <h2 className="m-0 text-xl font-bold tracking-tight sm:text-2xl">
+            <h2
+              className="m-0 text-xl font-bold tracking-tight sm:text-2xl"
+              style={titleFontStyle}
+            >
               {props.title}
             </h2>
           ) : null}
         </div>
-        <p className="m-0 text-sm leading-relaxed opacity-85 break-words">
+        <p
+          className="m-0 text-sm leading-relaxed opacity-85 break-words"
+          style={bodyFontStyle}
+        >
           {props.body}
         </p>
       </div>
@@ -105,13 +123,19 @@ export function TextStickerRenderer({
               </span>
             ) : null}
             {props.title ? (
-              <h3 className="m-0 text-base font-semibold leading-tight tracking-tight">
+              <h3
+                className="m-0 text-base font-semibold leading-tight tracking-tight"
+                style={titleFontStyle}
+              >
                 {props.title}
               </h3>
             ) : null}
           </header>
         ) : null}
-        <p className="m-0 whitespace-pre-line text-sm leading-relaxed opacity-90 break-words">
+        <p
+          className="m-0 whitespace-pre-line text-sm leading-relaxed opacity-90 break-words"
+          style={bodyFontStyle}
+        >
           {props.body}
         </p>
       </div>

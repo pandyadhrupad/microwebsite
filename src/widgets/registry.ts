@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { z } from "zod";
+import { generateId } from "@/lib/id";
 import {
   CanvasConfigSchema,
   LayoutModeSchema,
@@ -7,6 +8,7 @@ import {
   ThemeSettingsSchema,
   type BentoGeometry,
   type CanvasGeometry,
+  type WidgetInspectorProps,
   type WidgetRegistryEntry,
   type WidgetRendererProps,
   type WidgetStyle,
@@ -16,12 +18,14 @@ import {
   SocialHubEnvelopeSchema,
   SocialHubPropsSchema,
 } from "./social-hub/schema";
+import { SocialHubInspector } from "./social-hub/SocialHubInspector";
 import { SocialHubRenderer } from "./social-hub/SocialHubRenderer";
 import {
   DEFAULT_TEXT_STICKER_PROPS,
   TextStickerEnvelopeSchema,
   TextStickerPropsSchema,
 } from "./text-sticker/schema";
+import { TextStickerInspector } from "./text-sticker/TextStickerInspector";
 import { TextStickerRenderer } from "./text-sticker/TextStickerRenderer";
 
 export const WIDGET_REGISTRY = {
@@ -55,6 +59,7 @@ export const WIDGET_REGISTRY = {
     },
     defaultProps: DEFAULT_TEXT_STICKER_PROPS,
     Renderer: TextStickerRenderer,
+    Inspector: TextStickerInspector,
   } satisfies WidgetRegistryEntry<"text-sticker", typeof TextStickerPropsSchema>,
   "social-hub": {
     type: "social-hub",
@@ -86,6 +91,7 @@ export const WIDGET_REGISTRY = {
     },
     defaultProps: DEFAULT_SOCIAL_HUB_PROPS,
     Renderer: SocialHubRenderer,
+    Inspector: SocialHubInspector,
   } satisfies WidgetRegistryEntry<"social-hub", typeof SocialHubPropsSchema>,
 } as const;
 
@@ -122,6 +128,7 @@ export function getAnyWidgetDefinition(type: WidgetType): {
   category: "content" | "links" | "media" | "interactive";
   icon: string;
   Renderer: ComponentType<WidgetRendererProps<unknown>>;
+  Inspector: ComponentType<WidgetInspectorProps<unknown>>;
 } {
   return WIDGET_REGISTRY[type] as unknown as {
     type: WidgetType;
@@ -130,6 +137,7 @@ export function getAnyWidgetDefinition(type: WidgetType): {
     category: "content" | "links" | "media" | "interactive";
     icon: string;
     Renderer: ComponentType<WidgetRendererProps<unknown>>;
+    Inspector: ComponentType<WidgetInspectorProps<unknown>>;
   };
 }
 
@@ -149,7 +157,7 @@ export function createWidgetInstance<TType extends WidgetType>(
 ): WidgetInstance {
   const entry = WIDGET_REGISTRY[type];
   const candidate = {
-    id: overrides?.id ?? `${type}-${crypto.randomUUID().slice(0, 8)}`,
+    id: overrides?.id ?? generateId(type),
     type,
     canvas: {
       ...entry.defaultCanvas,
